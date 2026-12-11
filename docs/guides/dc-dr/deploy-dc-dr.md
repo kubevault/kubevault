@@ -14,7 +14,7 @@ section_menu_id: guides
 
 # Cross Data Center Disaster Recovery (DC-DR) for VaultServer
 
-This guide shows how to deploy a distributed `VaultServer` (`spec.distributed: true`) across multiple data centers (Kubernetes clusters) using [Open Cluster Management](https://open-cluster-management.io/) (OCM), `CattleSet`, `PlacementPolicy`, `FailoverGroup`, `dr-controlplane`, and [KubeSlice](https://kubeslice.io/).
+This guide shows how to deploy a distributed `VaultServer` (`spec.distributed: true`) across multiple data centers (Kubernetes clusters) using [Open Cluster Management](https://open-cluster-management.io/) (OCM), `CattleSet`, `PlacementPolicy`, `FailoverGroup`, `dr-controlplane`, and KubeSlice.
 
 When `spec.distributed` is `true`, KubeVault runs `spec.replicas` unsealed Vault (OpenBao) pods in every **Member** data center as one shared HA cluster backed by HA PostgreSQL storage. Standby pods are already running and unsealed in every site, and a guard in the unsealer sidecar keeps the active Vault node in the data center that holds the primary-DC `Lease`. If a data center is lost, Vault fails over automatically with no manual promotion and without depending on the hub to unseal standbys.
 
