@@ -76,21 +76,6 @@ In an OCM setup, clusters play one of the following roles:
 
 When a managed cluster is joined to the hub with `clusteradm join`, OCM creates a namespace on the hub with the same name as the managed cluster (for example, `dc-a`). The hub uses that namespace to hold the `ManifestWork`s for that cluster.
 
-## Prerequisites
-
-Before you begin, ensure the following requirements are met:
-
-- **Three Kubernetes clusters** (version 1.26 or higher) in three failure domains, with `kubectl` contexts named `hub`, `dc-a` and `dc-b`. Each node should have at least 4 vCPUs and 16 GB of RAM.
-- **Synchronized clocks:** NTP must be enabled on all nodes of all clusters. The guard compares the marker's `renewTime` against the node clock, and a 30 s skew trips the fail-closed fence.
-- **Cluster names:** Cluster names must be DNS-1123 labels, and `<vaultserver-name>-<deployment-hash>-<5chars>-<dc>` must stay within 63 characters, so keep the `VaultServer` and cluster names short.
-- **Tools:** [`clusteradm`](https://open-cluster-management.io/docs/getting-started/installation/start-the-control-plane/), `kubectl`, and [Helm](https://helm.sh/docs/intro/install/) installed on your workstation.
-- **Persistent storage:** A default `StorageClass` (for example, `local-path` or a cloud-provider class) in every cluster.
-- **Licenses:** A free KubeDB license and a KubeVault license from the [AppsCode License Server](https://appscode.com/issue-license), tied to the `kube-system` namespace UID of the hub:
-
-  ```bash
-  $ kubectl get ns kube-system --context hub -o jsonpath='{.metadata.uid}{"\n"}'
-  ```
-
 In this guide:
 
 | Cluster | Role | OCM cluster name |
@@ -558,7 +543,13 @@ $ kubectl get secret coord-kubeconfig -n kubevault --context hub
 
 Vault stores its data in PostgreSQL, so you first need KubeDB. The KubeDB chart also installs `PetSet`, which provides the `PlacementPolicy` and `FailoverGroup` CRDs.
 
-Install KubeDB on the **hub only**; the operator manages PostgreSQL pods on `dc-a` and `dc-b` through OCM. Obtain a free license for the hub's `kube-system` UID (see [Prerequisites](#prerequisites)), then run:
+Install KubeDB on the **hub only**; the operator manages PostgreSQL pods on `dc-a` and `dc-b` through OCM. Get a free license from the [AppsCode License Server](https://appscode.com/issue-license) for the hub's `kube-system` namespace UID, then run:
+
+```bash
+$ kubectl get ns kube-system --context hub -o jsonpath='{.metadata.uid}{"\n"}'
+```
+
+Install KubeDB:
 
 ```bash
 $ helm upgrade -i kubedb oci://ghcr.io/appscode-charts/kubedb \
@@ -629,18 +620,7 @@ $ kubectl get pods -n cattleset-system --context dc-a
 $ kubectl get pods -n cattleset-system --context dc-b
 ```
 
-## Step 7: Install cert-manager and KubeVault
-
-Install [cert-manager](https://cert-manager.io/docs/installation/) on the hub. TLS is recommended for cross-cluster traffic and is required if you later add spoke relays:
-
-```bash
-$ helm repo add jetstack https://charts.jetstack.io --force-update
-$ helm upgrade -i cert-manager jetstack/cert-manager \
-    --namespace cert-manager --create-namespace \
-    --set crds.enabled=true \
-    --kube-context hub \
-    --wait
-```
+## Step 7: Install KubeVault
 
 Install KubeVault on the hub with the DC-DR settings:
 
@@ -661,7 +641,7 @@ $ helm install kubevault oci://ghcr.io/appscode-charts/kubevault \
 | `kubevault-operator.dcDR.coordKubeconfigSecret` | Secret containing a `kubeconfig` key for the `dr-controlplane` API server (`--dc-dr-coord-kubeconfig`). Leave it empty only when the hub itself holds the Leases. |
 | `kubevault-operator.kubernetesAuth.host` | Hub Kubernetes API address reachable from pods in all Member clusters (`--kubernetes-auth-host`). Defaults to `kube-public/cluster-info`. |
 
-Verify the operator and that a `VaultServerVersion` whose unsealer image supports distributed mode (`--slice-name`, `--dc-dr-guard-token-file`), such as `openbao-2.7.1`, is available:
+Verify the operator and that a `VaultServerVersion` whose unsealer image supports distributed mode (`--slice-name`, `--dc-dr-guard-token-file`), such as `sigilr-2.7.3`, is available:
 
 ```bash
 $ kubectl get pods -n kubevault --context hub
@@ -904,7 +884,7 @@ metadata:
   name: vault
   namespace: demo
 spec:
-  version: "openbao-2.7.1"
+  version: "sigilr-2.7.3"
   replicas: 3
   distributed: true
   distributedConfig:
@@ -950,9 +930,9 @@ Watch the `VaultServer` on the hub until `STATUS` reaches `Ready`:
 
 ```bash
 $ kubectl get vaultserver -n demo -w --context hub
-NAME    REPLICAS   VERSION         STATUS         AGE
-vault   3          openbao-2.7.1   Initializing   12s
-vault   3          openbao-2.7.1   Ready          1m18s
+NAME    REPLICAS   VERSION        STATUS         AGE
+vault   3          sigilr-2.7.3   Initializing   12s
+vault   3          sigilr-2.7.3   Ready          1m18s
 ```
 
 Inspect `status.vaultStatus` (nodes are reported as `<pod>-<dc>`):
@@ -1057,31 +1037,7 @@ spec:
 
 In this mode, the operator ships `<vs>-relay` (ports `8200` and `50053`, selecting only pods labeled `apps.k8s.appscode.com/serving: "true"`) to every Member cluster, reads each DC's LoadBalancer address via `ManifestWork` feedback, includes every DC's relay address in the server and relay hub TLS SANs, and repoints the spoke relays when `CattleSet.status.servingDCs` flips on failover.
 
-> **Requirements:** `spec.tls` must be enabled, `spec.relayTemplate.namespace` must be set and differ from the `VaultServer`'s namespace, the `kubevault.com/server-address` annotation must not be set, and OpenBao 2.7+ (such as `openbao-2.7.1`) is recommended so standbys in the serving DC handle relay traffic seamlessly.
-
-## Day-2 operations and limitations
-
-- **Per-site overrides (`sitePatches`) and rollout sequencing (`rolloutOrder`):** Use `spec.distributedConfig.rolloutOrder` (`StandbyFirst` [default], `OneSiteAtATime`, or `Parallel`) to control how pod template updates roll across sites, and `spec.distributedConfig.sitePatches` to apply cluster-specific strategic merge patches (for example, node selectors or tolerations; patches cannot change `replicas`, `selector`, selector labels, or the admission gate label).
-- **Immutability:** `spec.distributed` cannot be changed after creation; converting between distributed and non-distributed `VaultServer`s is not supported.
-- **Rejected fields:** `spec.exposePrimary: true` and `spec.unsealer.overwriteExisting: true` are rejected when `spec.distributed` is `true`.
-- **VaultOpsRequests:** `VaultOpsRequest`s (`Restart`, `ReconfigureTLS`) are not supported on distributed `VaultServer`s (they target StatefulSet pods by name). TLS certificate updates still roll the pods automatically via the certificate hash on the pod template.
-- **Kubernetes auth & CSI driver:** Vault authenticates workloads against the hub's Kubernetes API server, so hub `ServiceAccount`s (including the Secrets Store CSI driver running on the hub with the `AppBinding` URL) can log in directly, whereas Member-cluster or spoke-local `ServiceAccount` tokens are not reviewed by the hub.
-- **Database secret engines:** Configure database `SecretEngine`s through spoke relays (`spec.relayPlacementRef`) rather than directly on the distributed `VaultServer` when databases are local to individual clusters.
-
-## Troubleshooting
-
-| Condition / Symptom | Cause & What to check |
-|---|---|
-| `DRCoordinationReady=False` (`LeaseUnavailable`) | The operator cannot read `primary-dc-<group>` in `dc-failover` (or `--dc-dr-coord-kubeconfig`). Check `dr-controlplane` and hub RBAC. |
-| `DRCoordinationReady=False` (`GuardTokenUnavailable` / `GuardTokenNotDelivered`) | The `<vs>-dc-dr-guard-token` Secret is missing/invalid or its `guard-token` `ManifestWork` has not been applied in one or more Member clusters. |
-| `LeaderInActiveDC=False` (`LeaderOutsideActiveDC` / `NoActiveNode`) | Vault's active node is still converging after a Lease change, or guards are stepping down because markers in `dc-failover` are stale (check `dr-controlplane` agents and NTP clock sync). |
-| `AllReplicasAreReady=False` | Not all `spec.replicas` pods in the serving DC (the primary-DC Lease holder) are Ready. Inspect `CattleSet.status.sites` and the pods in that Member cluster. |
-| `UnsealKeysDistributed=False` | The `unseal-keys` `ManifestWork` is not yet `Applied` and `Available` in every Member cluster (`kubernetesSecret` mode). |
-| `InitKeysConsistent=False` | Vault reports initialized, but the hub key Secret lacks `<prefix>-root-token`. Recover or restore the hub key Secret; KubeVault will not re-initialize Vault. |
-| `KubernetesAuthConfigured=False` | Check the reason (`WaitingForBootstrap`, `ConfigUnavailable`, `RootTokenUnavailable`, `LoginFailed`, `ConfigureFailed`). Verify `kube-public/cluster-info` or `kubernetesAuth.host` is reachable from Member pods. |
-| `RelayPlacementResolved=False` (`WaitingForServingDC` / `WaitingForLoadBalancer`) | `CattleSet.status.servingDCs` is empty or the `<vs>-relay` LoadBalancer Service in the Member DCs does not have an ingress IP/hostname yet. |
-| Vault pods cannot reach PostgreSQL | Check that `*.slice.local` DNS forwarding is configured on every cluster (Step 3.6), the slice gateways are up (`kubeslice-system` pods), and the `vault-db` Service is exported from both Member clusters. |
-| Cross-cluster traffic never connects | The `networkInterface` in a KubeSlice `Cluster` does not match the primary interface of that cluster's gateway node (Step 3.4). |
+> **Requirements:** `spec.tls` must be enabled, `spec.relayTemplate.namespace` must be set and differ from the `VaultServer`'s namespace, the `kubevault.com/server-address` annotation must not be set, and OpenBao 2.7+ (such as `sigilr-2.7.3`) is recommended so standbys in the serving DC handle relay traffic seamlessly.
 
 ## Clean up
 
