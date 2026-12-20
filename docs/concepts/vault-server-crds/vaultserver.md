@@ -407,6 +407,47 @@ spec:
 
 With the gate off (the default) everything stays in the root namespace, and an explicit `SecretEngine.spec.namespace` is rejected. The admission webhook rejects `isolateTenants: true` on a distribution that does not support namespaces (Vault OSS). Turning it on, or labelling a namespace later, never moves an already-mounted engine — see the tenant isolation guide's migration section.
 
+#### spec.distributed
+
+`spec.distributed` is an optional, immutable boolean field that deploys the `VaultServer` across the data centers (OCM managed clusters) named by the `PlacementPolicy` in `spec.podTemplate.spec.podPlacementPolicy`, backed by a `CattleSet` instead of a `StatefulSet`. Every `Member` data center runs `spec.replicas` unsealed pods forming one Vault HA cluster, while the active node follows the primary-DC `Lease` via a guard in the unsealer sidecar.
+
+```yaml
+spec:
+  distributed: true
+```
+
+Requirements and constraints:
+
+- `spec.backend.postgresql` must be configured with `haEnabled: "true"` and reachable at the same address from every `Member` data center.
+- `spec.podTemplate.spec.podPlacementPolicy` must reference a `PlacementPolicy` with `clusterSpreadConstraint.slice`, `clusterSpreadConstraint.failoverPolicy.failoverGroupRef`, and one or more `Member` clusters (none of which may be the hub).
+- `spec.unsealer` must be set with `overwriteExisting: false`.
+- `spec.exposePrimary` is not supported and must be `false`.
+- When combined with `spec.relayPlacementRef`, `spec.relayTemplate.namespace` must be set to a namespace different from the `VaultServer`'s namespace, and the `kubevault.com/server-address` annotation must be unset.
+
+See the [Cross-DC Disaster Recovery guide](/docs/guides/dc-dr/deploy-dc-dr.md) for architecture, prerequisites, and planned switchover instructions.
+
+#### spec.distributedConfig
+
+`spec.distributedConfig` is an optional field that tunes a distributed `VaultServer`. It must not be set unless `spec.distributed` is `true`.
+
+- `rolloutOrder`: controls how pod template updates roll across Member data centers: `StandbyFirst` (default), `OneSiteAtATime`, or `Parallel`.
+- `sitePatches`: a list of per-cluster strategic merge patches (`clusterName` and `patch`) applied to the rendered `Deployment` of a named `Member` cluster. Patches cannot change `spec.replicas`, `spec.selector`, selector-matched template labels, or the CattleSet admission gate label.
+
+```yaml
+spec:
+  distributed: true
+  distributedConfig:
+    rolloutOrder: StandbyFirst
+    sitePatches:
+      - clusterName: dc-a
+        patch:
+          spec:
+            template:
+              spec:
+                nodeSelector:
+                  site: dc-a
+```
+
 ### VaultServer Status
 
 VaultServer Status shows the status of a Vault deployment. The status of the Vault is monitored and updated by the KubeVault operator.
@@ -479,3 +520,17 @@ status:
   - `TenantIsolationReady`: the gate is on and the backend supports namespaces.
 
   - `TenantIsolationUnsupported`: the gate is on but the backend has no namespace support, so isolation stays inert and SecretEngines resolve to root.
+
+- Distributed (cross data center) deployments (`spec.distributed: true`) add or adapt the following condition types in `status.conditions`:
+
+  - `AllReplicasAreReady`: on distributed servers, `true` when the serving data center (the primary-DC Lease holder) has all `spec.replicas` ready (shortfalls in other Member data centers are noted in the message).
+
+  - `LeaderInActiveDC`: `true` when the active Vault node runs in the primary-DC Lease holder's data center.
+
+  - `DRCoordinationReady`: `true` when the primary-DC Lease is readable and the `<vs>-dc-dr-guard-token` Secret is valid and applied in every Member cluster.
+
+  - `UnsealKeysDistributed`: (in `kubernetesSecret` unsealer mode) `true` when the `unseal-keys` ManifestWork is applied and available in every Member cluster.
+
+  - `InitKeysConsistent`: `false` when Vault reports initialized but the hub key Secret has no `<prefix>-root-token`.
+
+  - `KubernetesAuthConfigured`: `true` once the operator has configured Vault's `auth/kubernetes` mount against the hub API server.
