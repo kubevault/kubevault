@@ -844,16 +844,18 @@ spec:
     distributionRules:
       - clusterName: dc-a
         role: Member
-        replicaIndices: [0, 1, 2]
+        replicaIndices: []
       - clusterName: dc-b
         role: Member
-        replicaIndices: [3, 4, 5]
+        replicaIndices: []
       - clusterName: hub
         role: Arbiter
         replicaIndices: []
 ```
 
-For a `ThreeDC` topology, set `failoverPolicy.mode: ThreeDC` and list three `Member` clusters (each with non-empty `replicaIndices`) with no `Arbiter`.
+Vault doesn't use `replicaIndices`: every Member runs `spec.replicas` pods, so leave the field empty on every rule.
+
+For a `ThreeDC` topology, set `failoverPolicy.mode: ThreeDC` and list three `Member` clusters with no `Arbiter`.
 
 ```bash
 $ kubectl apply -f vault-placement.yaml --context hub
