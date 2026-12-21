@@ -24,7 +24,7 @@ metadata:
   namespace: default
 spec:
   replicas: 3
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.7.4.1"
   serviceTemplates:
     - alias: vault
       metadata:

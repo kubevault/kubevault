@@ -5,7 +5,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.7.4.1"
   backend:
     gcs:
       bucket: "demo-vault"

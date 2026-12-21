@@ -36,7 +36,7 @@ metadata:
   name: vault
   namespace: demo
 spec:
-  version: sigilr-2.6.5.1
+  version: sigilr-2.7.4.1
   replicas: 3
   allowedSecretEngines:
     namespaces:
@@ -134,7 +134,7 @@ vault-2   2/2     Running   0          65s
 ```bash
 $ kubectl get vaultserver -n demo
 NAME    REPLICAS   VERSION          STATUS   AGE
-vault   3          sigilr-2.6.5.1   Ready    2m50s
+vault   3          sigilr-2.7.4.1   Ready    2m50s
 ```
 
 At this stage, we've successfully deployed `Vault` using `KubeVault` operator & ready for taking `Backup`.
@@ -158,7 +158,7 @@ Initialized     true
 Sealed          false
 Total Shares    5
 Threshold       3
-Version         2.6.5-sigilr.1
+Version         2.7.4-sigilr.1
 Cluster Name    vault-cluster-bb64ffd2
 Cluster ID      94fcaedb-0e10-8600-21f5-97339509c60b
 HA Enabled      false
