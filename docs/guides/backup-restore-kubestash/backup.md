@@ -169,7 +169,7 @@ metadata:
 spec:
   terminationPolicy: WipeOut
   replicas: 3
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.7.4.0"
   allowedSecretEngines:
     namespaces:
       from: All
@@ -266,7 +266,7 @@ spec:
       secretThreshold: 3
     vaultRole: vault-policy-controller
   type: VaultServer
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.7.4.0"
 
 ```
 
@@ -283,7 +283,7 @@ vault-2   2/2     Running   0          65s
 ```bash
 $ kubectl get vaultserver -n demo
 NAME    REPLICAS   VERSION          STATUS   AGE
-vault   3          sigilr-2.6.5.1   Ready    2m50s
+vault   3          sigilr-2.7.4.0   Ready    2m50s
 ```
 
 At this stage, we've successfully deployed `Vault` using `KubeVault` operator & ready for taking `Backup`.

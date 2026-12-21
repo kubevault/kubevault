@@ -29,7 +29,7 @@ metadata:
   name: vault
   namespace: demo
 spec:
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.7.4.0"
   replicas: 2
   allowedSecretEngines:
     namespaces:
