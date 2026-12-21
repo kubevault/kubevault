@@ -24,7 +24,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.6.5.1"
+  version: "sigilr-2.6.5.2"
   serviceTemplates:
   - alias: vault
     metadata:
