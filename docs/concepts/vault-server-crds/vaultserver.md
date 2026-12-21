@@ -45,7 +45,7 @@ spec:
       from: All
     secretEngines:
       - mysql
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   replicas: 3
   backend:
     raft:
@@ -91,7 +91,7 @@ Specifies the name of the `VaultServerVersion` CRD. This CRD holds the image nam
 
 ```yaml
 spec:
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
 ```
 
 #### spec.tls

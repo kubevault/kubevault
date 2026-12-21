@@ -90,7 +90,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   serviceTemplates:
   - alias: vault
     metadata:
@@ -136,7 +136,7 @@ KubeVault operator will configure its service once the Vault server is successfu
 ```bash
 $ kubectl get vs -n demo
 NAME      NODES     VERSION          STATUS    AGE
-example   1         sigilr-2.7.4.1   Running   3h
+example   1         sigilr-2.7.4.0   Running   3h
 ```
 
 Let's describe Service `example-stats`

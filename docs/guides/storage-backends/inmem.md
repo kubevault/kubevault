@@ -40,7 +40,7 @@ metadata:
   name: vault
   namespace: demo
 spec:
-  version: sigilr-2.7.4.1
+  version: sigilr-2.7.4.0
   replicas: 1
   allowedSecretEngines:
     namespaces:
@@ -122,7 +122,7 @@ spec:
       secretThreshold: 3
     vaultRole: vault-policy-controller
   type: VaultServer
-  version: sigilr-2.7.4.1
+  version: sigilr-2.7.4.0
 ```
 
 Now, let's wait until all the vault pods come up & `VaultServer` phase becomes `Ready`.
@@ -136,7 +136,7 @@ vault-0   2/2     Running   0          2m8s
 ```bash
 $ kubectl get vaultserver -n demo
 NAME    REPLICAS   VERSION          STATUS   AGE
-vault   1          sigilr-2.7.4.1   Ready    2m50s
+vault   1          sigilr-2.7.4.0   Ready    2m50s
 ```
 
 At this stage, we've successfully deployed `Vault` using `KubeVault` operator with Inmem as the storage backend.
@@ -160,7 +160,7 @@ Initialized     true
 Sealed          false
 Total Shares    5
 Threshold       3
-Version         2.7.4-sigilr.1
+Version         2.7.4-sigilr.0
 Storage Type    inmem
 Cluster Name    vault-cluster-3f8a1c92
 Cluster ID      56c3a681-f799-2310-9813-d67877d25450

@@ -39,11 +39,11 @@ vault-operator-5fc7666575-8v6ft                            1/1     Running   0  
 We are going to deploy Vault in `demo-cluster-1` using KubeVault operator. Guides to deploy Vault in GKE can be found [here](/docs/guides/platforms/gke.md).
 
 ```bash
-$ kubectl get vaultserverversions/sigilr-2.7.4.1 -o yaml
+$ kubectl get vaultserverversions/sigilr-2.7.4.0 -o yaml
 apiVersion: catalog.kubevault.com/v1alpha1
 kind: VaultServerVersion
 metadata:
-  name: sigilr-2.7.4.1
+  name: sigilr-2.7.4.0
 spec:
   distribution: Sigilr
   exporter:
@@ -51,7 +51,7 @@ spec:
   unsealer:
     image: ghcr.io/kubevault/vault-unsealer:v0.27.0
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
   version: 2.7.4
 
 $ cat examples/guides/provider/multi-cluster/my-vault.yaml
@@ -63,7 +63,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   backend:
     gcs:
       bucket: "demo-vault"
@@ -92,7 +92,7 @@ vaultserver.kubevault.com/my-vault created
 
 $ kubectl get vaultserver my-vault -n demo
 NAME       NODES   VERSION          STATUS    AGE
-my-vault   1       sigilr-2.7.4.1   Running   1m
+my-vault   1       sigilr-2.7.4.0   Running   1m
 
 $ kubectl get services -n demo
 NAME       TYPE           CLUSTER-IP     EXTERNAL-IP       PORT(S)                                        AGE

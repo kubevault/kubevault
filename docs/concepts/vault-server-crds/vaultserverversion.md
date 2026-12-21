@@ -24,7 +24,7 @@ Using a separate CRD for specifying respective docker images allows us to modify
 apiVersion: catalog.kubevault.com/v1alpha1
 kind: VaultServerVersion
 metadata:
-  name: 'sigilr-2.7.4.1'
+  name: 'sigilr-2.7.4.0'
 spec:
   version: 2.7.4
   exporter:
@@ -32,7 +32,7 @@ spec:
   unsealer:
     image: ghcr.io/kubevault/vault-unsealer:v0.27.0
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
 ```
 
 ### VaultServerVersion Spec
@@ -43,7 +43,7 @@ VaultServerVersion `.spec` contains image information.
 apiVersion: catalog.kubevault.com/v1alpha1
 kind: VaultServerVersion
 metadata:
-  name: 'sigilr-2.7.4.1'
+  name: 'sigilr-2.7.4.0'
 spec:
   version: 2.7.4
   exporter:
@@ -51,7 +51,7 @@ spec:
   unsealer:
     image: ghcr.io/kubevault/vault-unsealer:v0.27.0
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
 ```
 
 `.spec` contains following fields:
@@ -71,7 +71,7 @@ spec:
 ```yaml
 spec:
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
 ```
 
 #### spec.unsealer.image

@@ -112,7 +112,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   backend:
     gcs:
       bucket: "demo-vault"
@@ -133,15 +133,15 @@ spec:
 Here, `spec.version` specifies the name of the [VaultServerVersion](/docs/concepts/vault-server-crds/vaultserverversion.md) CRD. If that does not exist, then create one.
 
 ```bash
-$ kubectl get vaultserverversions sigilr-2.7.4.1
+$ kubectl get vaultserverversions sigilr-2.7.4.0
 NAME             VERSION   VAULT_IMAGE                             DEPRECATED   AGE
-sigilr-2.7.4.1   2.7.4     ghcr.io/sigilr/openbao:2.7.4-sigilr.1                12m
+sigilr-2.7.4.0   2.7.4     ghcr.io/sigilr/openbao:2.7.4-sigilr.0                12m
 
-$ kubectl get vaultserverversions/sigilr-2.7.4.1 -o yaml
+$ kubectl get vaultserverversions/sigilr-2.7.4.0 -o yaml
 apiVersion: catalog.kubevault.com/v1alpha1
 kind: VaultServerVersion
 metadata:
-  name: sigilr-2.7.4.1
+  name: sigilr-2.7.4.0
 spec:
   distribution: Sigilr
   exporter:
@@ -149,7 +149,7 @@ spec:
   unsealer:
     image: ghcr.io/kubevault/vault-unsealer:v0.27.0
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
   version: 2.7.4
 ```
 
@@ -179,7 +179,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   backend:
     gcs:
       bucket: "demo-vault"
@@ -205,7 +205,7 @@ Check the `my-vault` status. It may take some time to reach `Running` stage.
 ```bash
 $ kubectl get vaultserver/my-vault -n demo
 NAME       NODES   VERSION          STATUS    AGE
-my-vault   1       sigilr-2.7.4.1   Running   2m
+my-vault   1       sigilr-2.7.4.0   Running   2m
 ```
 
 `status` field in `my-vault` will show more detail information.
@@ -321,7 +321,7 @@ Seal Type       shamir
 Sealed          false
 Total Shares    4
 Threshold       2
-Version         2.7.4-sigilr.1
+Version         2.7.4-sigilr.0
 Cluster Name    vault-cluster-84d6b1b0
 Cluster ID      bb6487bb-0deb-9e95-144e-e85c9ebd07eb
 HA Enabled      false

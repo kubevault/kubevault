@@ -40,14 +40,14 @@ To start with this tutorial, you need to be familiar with the following CRDs:
 ### Deploy VaultServerVersion
 
 By installing KubeVault operator, you have already deployed some VaultServerVersion crds named after
-the distribution and version they run (for example, `1.18.4` for HashiCorp Vault and `sigilr-2.7.4.1` for Sigilr). You can list them by using the following command:
+the distribution and version they run (for example, `1.18.4` for HashiCorp Vault and `sigilr-2.7.4.0` for Sigilr). You can list them by using the following command:
 
 ```bash
 $ kubectl get vaultserverversions
 NAME             VERSION   VAULT_IMAGE                             DEPRECATED   AGE
 1.18.4           1.18.4    ghcr.io/appscode-images/vault:1.18.4                 20h
 openbao-2.7.1    2.7.1     docker.io/openbao/openbao:2.7.1                      20h
-sigilr-2.7.4.1   2.7.4     ghcr.io/sigilr/openbao:2.7.4-sigilr.1                20h
+sigilr-2.7.4.0   2.7.4     ghcr.io/sigilr/openbao:2.7.4-sigilr.0                20h
 ```
 
 Now you can use them or deploy your own version by yourself:
@@ -56,7 +56,7 @@ Now you can use them or deploy your own version by yourself:
 apiVersion: catalog.kubevault.com/v1alpha1
 kind: VaultServerVersion
 metadata:
-  name: sigilr-2.7.4.1
+  name: sigilr-2.7.4.0
 spec:
   distribution: Sigilr
   exporter:
@@ -72,15 +72,15 @@ spec:
   unsealer:
     image: ghcr.io/kubevault/vault-unsealer:v0.27.0
   vault:
-    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.1
+    image: ghcr.io/sigilr/openbao:2.7.4-sigilr.0
   version: 2.7.4
 ```
 
-Deploy VaultServerVersion `sigilr-2.7.4.1`:
+Deploy VaultServerVersion `sigilr-2.7.4.0`:
 
 ```bash
 $ kubectl apply -f https://github.com/kubevault/kubevault/raw/{{< param "info.version" >}}/docs/examples/guides/vault-server/vaultserverversion.yaml
-vaultserverversion.catalog.kubevault.com/sigilr-2.7.4.1 created
+vaultserverversion.catalog.kubevault.com/sigilr-2.7.4.0 created
 ```
 
 ### Deploy VaultServer
@@ -95,7 +95,7 @@ metadata:
   namespace: demo
 spec:
   replicas: 1
-  version: sigilr-2.7.4.1
+  version: sigilr-2.7.4.0
   serviceTemplates:
   - alias: vault
     metadata:
@@ -127,13 +127,13 @@ Check VaultServer status:
 ```bash
 $ kubectl get vaultserver -n demo
 NAME    NODES   VERSION          STATUS       AGE
-vault   1       sigilr-2.7.4.1   Processing   47s
+vault   1       sigilr-2.7.4.0   Processing   47s
 $ kubectl get vaultserver -n demo
 NAME    NODES   VERSION          STATUS   AGE
-vault   1       sigilr-2.7.4.1   Sealed   54s
+vault   1       sigilr-2.7.4.0   Sealed   54s
 $ kubectl get vaultserver -n demo
 NAME    NODES   VERSION          STATUS    AGE
-vault   1       sigilr-2.7.4.1   Running   68s
+vault   1       sigilr-2.7.4.0   Running   68s
 ```
 
 Since the status is `Running` that means you have deployed the Vault server successfully. Now, you are ready to use with this Vault server.

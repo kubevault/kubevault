@@ -25,7 +25,7 @@ metadata:
   name: vault-with-cockroachdb
   namespace: demo
 spec:
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   replicas: 1
   backend:
     cockroachdb:

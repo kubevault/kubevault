@@ -93,7 +93,7 @@ spec:
       from: All
     secretEngines:
       - mysql
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   replicas: 3
   backend:
     raft:

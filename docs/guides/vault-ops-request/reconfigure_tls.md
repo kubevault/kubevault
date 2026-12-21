@@ -48,7 +48,7 @@ metadata:
   name: vault
   namespace: demo
 spec:
-  version: "sigilr-2.7.4.1"
+  version: "sigilr-2.7.4.0"
   replicas: 3
   allowedSecretEngines:
     namespaces:
@@ -90,7 +90,7 @@ Now, wait until `VaultServer` has status `Ready`. i.e,
 ```bash
 $ kubectl get vs -n demo
 NAME    REPLICAS   VERSION          STATUS   AGE
-vault   3          sigilr-2.7.4.1   Ready    128m
+vault   3          sigilr-2.7.4.0   Ready    128m
 ```
 
 ### Create Issuer/ ClusterIssuer
