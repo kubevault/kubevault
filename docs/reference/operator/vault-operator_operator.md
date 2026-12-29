@@ -21,6 +21,8 @@ vault-operator operator [flags]
 ```
       --burst int                                               The maximum burst for throttle (default 1000000)
       --cluster-name string                                     Name of cluster used in a multi-cluster setup
+      --dc-dr-coord-kubeconfig string                           Path to a kubeconfig for the dr-controlplane's API server, used to read the primary-DC Lease of distributed VaultServers. Provided by the dr-controlplane install. Empty: the hub's own API server holds the Leases (a hub stretched over the data centers) and the operator reads them with its in-cluster credentials.
+      --dc-dr-marker-namespace string                           Namespace of the dr-controlplane primary-DC Leases on the coordination plane and of the active-DC marker ConfigMaps its agents project into every member cluster. Must match the dr-controlplane agents' configuration. (default "dc-failover")
       --docker-registry string                                  Docker image registry for sidecar, init-container, check-job, recovery-job and kubectl-job (default "kubevault")
       --feature-gates mapStringBool                             A set of key=value pairs that describe feature gates for alpha/experimental features. Options are:
                                                                 AllAlpha=true|false (ALPHA - default=false)
@@ -48,6 +50,7 @@ vault-operator operator [flags]
       --health-probe-bind-address string                        The address the probe endpoint binds to. (default ":8081")
   -h, --help                                                    help for operator
       --kubeconfig string                                       Path to kubeconfig file with authorization information (the master location is set by the master flag).
+      --kubernetes-auth-host string                             Address of the hub's Kubernetes API server that the Vault of distributed VaultServers uses to review logins, reachable from pods in every member cluster (e.g. https://hub-api.hub-api-proxy.svc:6443). Its CA is the operator's in-cluster CA. Empty: the address and CA in the hub's kube-public/cluster-info.
       --leader-elect                                            Enable leader election for controller manager.
       --license-file string                                     Path to license file
       --master string                                           The address of the Kubernetes API server (overrides any value in kubeconfig)
