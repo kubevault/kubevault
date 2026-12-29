@@ -35,6 +35,8 @@ vault-unsealer run [flags]
       --azure.use-managed-identity                        Use managed service identity for the virtual machine
       --azure.vault-base-url string                       Azure key vault url, for example https://myvault.vault.azure.net
       --cluster-name string                               cluster name
+      --dc-dr-guard-token-file string                     File holding the Vault token the cross data center guard uses to step down its own node (default "/var/run/secrets/kubevault.com/dc-dr-guard/token")
+      --dc-dr-k8s-auth-dir string                         Directory of the mounted ConfigMap the active node bootstraps Vault's Kubernetes auth from, in cross data center mode with a cloud KMS unseal mode
       --google.kms-crypto-key string                      The name of the Google Cloud KMS crypto key to use
       --google.kms-key-ring string                        The name of the Google Cloud KMS key ring to use
       --google.kms-location string                        The Google Cloud KMS location to use (eg. 'global', 'europe-west1')
@@ -52,6 +54,7 @@ vault-unsealer run [flags]
       --retry-period duration                             How often to attempt to unseal the vault instance (default 10s)
       --secret-shares int                                 Total count of secret shares that exist (default 5)
       --secret-threshold int                              Minimum required secret shares to unseal (default 3)
+      --slice-name string                                 KubeSlice slice name for the per-pod ServiceExport. Used in cross data center mode (env DC_NAME set)
       --store-root-token                                  should the root token be stored in the key store (default true)
       --vault.address string                              Specifies the vault address. Address form : scheme://host:port (default "https://127.0.0.1:8200")
       --vault.ca-cert string                              Specifies the CA cert that will be used to verify self signed vault server certificate
